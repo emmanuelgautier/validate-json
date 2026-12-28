@@ -63,6 +63,17 @@ However, it's **highly recommended to provide a custom JSON Schema** using the
 rules tailored to your JSON files. By using a custom JSON Schema, you can ensure
 that your JSON files adhere to your desired structure and requirements.
 
+## Supported JSON Schema Drafts
+
+The action reads the draft from the `$schema` of your schema. 2019-09 and
+2020-12 schemas are validated as such. Any other schema is validated as
+draft-07, which also covers draft-06 and most of draft-04, but not the draft-04
+`id` keyword nor its boolean `exclusiveMinimum` and `exclusiveMaximum`.
+
+Referenced schemas are downloaded and enforced. A 2020-12 schema can only
+reference 2020-12 ones, only a 2019-09 schema can reference a 2019-09 one, and a
+draft-03 or older one cannot be referenced from a later one.
+
 ## About
 
 This action uses [ajv](https://ajv.js.org/) to validate JSON files, with

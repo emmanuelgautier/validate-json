@@ -11,6 +11,19 @@ const isUrl = (url: string) => {
 }
 
 /**
+ * The URL a schema input is downloaded from, unless it is a file path.
+ *
+ * @param {string} schemaInput The schema input.
+ */
+export function remoteUri(schemaInput: string) {
+  if (!/^https?:\/\//i.test(schemaInput)) return undefined
+
+  const url = new URL(schemaInput)
+  url.hash = ''
+  return url.href
+}
+
+/**
  * Read or Download JSON Schema.
  *
  * @param {string} schemaInput The schema input.
@@ -36,24 +49,24 @@ export async function readSchema(schemaInput: string) {
 /**
  * Download JSON Schema and cache it.
  *
- * @param {string} schemaInput The schema input URL.
- * @returns
+ * @param {string} uri The URL of the schema.
+ * @returns {Promise<string>} Resolves with the schema content.
  */
-async function downloadSchema(schemaInput: string) {
+export async function downloadSchema(uri: string) {
   // TODO: Test if the schema exists in the cache.
 
-  core.debug(`Fetching schema ${schemaInput}`)
+  core.debug(`Fetching schema ${uri}`)
 
-  const response = await fetch(schemaInput)
+  const response = await fetch(uri)
   if (!response.ok) {
-    throw new Error(`Failed to fetch schema: ${response.statusText}`)
+    throw new Error(`Failed to fetch schema ${uri}: ${response.statusText}`)
   }
-  core.debug(`Response status for schema ${schemaInput}: ${response.status}`)
+  core.debug(`Response status for schema ${uri}: ${response.status}`)
 
   const jsonSchema = await response.text()
-  core.debug(`JSON schema for schema ${schemaInput}: ${jsonSchema}`)
+  core.debug(`JSON schema for schema ${uri}: ${jsonSchema}`)
 
-  core.debug(`Fetched schema ${schemaInput}`)
+  core.debug(`Fetched schema ${uri}`)
 
   // TODO: Cache the schema
 
