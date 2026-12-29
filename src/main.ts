@@ -1,6 +1,6 @@
 import * as core from '@actions/core'
 import { glob } from 'glob'
-import { readSchema } from './schema.js'
+import { readSchema, remoteUri } from './schema.js'
 import { validateFiles } from './validate.js'
 
 /**
@@ -19,7 +19,12 @@ export async function run() {
     core.debug(`files: ${files}`)
 
     const schema = schemaInput ? await readSchema(schemaInput) : null
-    const results = await validateFiles(files, schema, strictInput)
+    const results = await validateFiles(
+      files,
+      schema,
+      strictInput,
+      remoteUri(schemaInput)
+    )
 
     const multipleFiles = files.length > 1
 
