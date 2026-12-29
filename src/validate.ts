@@ -53,7 +53,16 @@ export async function validateFiles(
   return results
 }
 
+// json-schema.org refuses some clients, GitHub-hosted runners among them.
+const META_SCHEMA_URI =
+  /^https?:\/\/json-schema\.org\/(draft(-0[0-9]|\/20[0-9-]+)\/)?schema#?$/
+
 async function loadSchema(uri: string): Promise<AnySchemaObject> {
+  // Meta-schemas are not enforced, so there is nothing to download.
+  if (META_SCHEMA_URI.test(uri)) {
+    return {}
+  }
+
   core.debug(`Fetching schema ${uri}`)
 
   const res = await fetch(uri)

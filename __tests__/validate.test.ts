@@ -121,4 +121,24 @@ describe('validateFiles', () => {
 
     expect(results).toEqual([{ file, errors: [] }])
   })
+
+  it.each([
+    'https://json-schema.org/draft/2020-12/schema',
+    'https://json-schema.org/draft/2019-09/schema',
+    'http://json-schema.org/draft-04/schema#'
+  ])('does not download the meta-schema %s', async ($schema) => {
+    const fetchSpy = jest
+      .spyOn(global, 'fetch')
+      .mockRejectedValue(new Error('Forbidden'))
+
+    const results = await validateFiles(
+      ['__fixtures__/valid.json'],
+      { $schema, type: 'object' },
+      false
+    )
+
+    expect(results).toEqual([{ file: '__fixtures__/valid.json', errors: [] }])
+    expect(fetchSpy).not.toHaveBeenCalled()
+    fetchSpy.mockRestore()
+  })
 })
